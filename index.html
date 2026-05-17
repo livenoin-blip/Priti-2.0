@@ -1,269 +1,425 @@
-AI CREATOR STUDIO
-FULL PROJECT CODE
-(ChatGPT + Gemini Style AI)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-====================================
-1. BACKEND - index.js
-====================================
+<title>AI Creator Studio</title>
 
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+<style>
 
-dotenv.config();
-
-const app = express();
-
-app.use(cors());
-app.use(express.json());
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-app.get("/", (req, res) => {
-  res.send("AI Creator Studio Running");
-});
-
-app.post("/chat", async (req, res) => {
-  try {
-    const { prompt } = req.body;
-
-    const model = genAI.getGenerativeModel({
-      model: "gemini-1.5-flash",
-    });
-
-    const systemPrompt = `
-You are a smart AI assistant.
-
-Rules:
-- If user is wrong, say it is wrong.
-- If user is correct, say it is correct.
-- Explain briefly.
-- Reply in Hindi-English.
-- Never blindly agree.
-`;
-
-    const result = await model.generateContent(
-      systemPrompt + "\nUser: " + prompt
-    );
-
-    const response = result.response.text();
-
-    res.json({
-      success: true,
-      reply: response,
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      error: "AI Error",
-    });
-  }
-});
-
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
-
-====================================
-2. FRONTEND - App.jsx
-====================================
-
-import { useState } from "react";
-import axios from "axios";
-
-export default function App() {
-  const [prompt, setPrompt] = useState("");
-  const [reply, setReply] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const askAI = async () => {
-    if (!prompt) return;
-
-    setLoading(true);
-
-    try {
-      const res = await axios.post(
-        "http://localhost:5000/chat",
-        {
-          prompt,
-        }
-      );
-
-      setReply(res.data.reply);
-    } catch (error) {
-      setReply("Server Error");
-    }
-
-    setLoading(false);
-  };
-
-  return (
-    <div
-      style={{
-        maxWidth: 700,
-        margin: "auto",
-        padding: 20,
-        fontFamily: "Arial",
-      }}
-    >
-      <h1>AI Creator Studio</h1>
-
-      <textarea
-        value={prompt}
-        onChange={(e) => setPrompt(e.target.value)}
-        placeholder="Ask anything..."
-        style={{
-          width: "100%",
-          height: 120,
-          padding: 10,
-          fontSize: 16,
-        }}
-      />
-
-      <button
-        onClick={askAI}
-        style={{
-          marginTop: 10,
-          padding: "10px 20px",
-          background: "black",
-          color: "white",
-          border: "none",
-          borderRadius: 8,
-          cursor: "pointer",
-        }}
-      >
-        {loading ? "Thinking..." : "Ask AI"}
-      </button>
-
-      <div
-        style={{
-          marginTop: 20,
-          border: "1px solid #ddd",
-          padding: 15,
-          borderRadius: 10,
-        }}
-      >
-        <h3>AI Reply:</h3>
-        <p>{reply}</p>
-      </div>
-    </div>
-  );
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
 }
 
-====================================
-3. main.jsx
-====================================
+body{
+background:#0f0f0f;
+color:white;
+transition:0.3s;
+}
 
-import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
+.light{
+background:#f2f2f2;
+color:black;
+}
 
-ReactDOM.createRoot(
-  document.getElementById("root")
-).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
+.container{
+max-width:900px;
+margin:auto;
+padding:20px;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:20px;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+font-size:16px;
+}
+
+.ai-btn{
+background:#4f46e5;
+color:white;
+}
+
+.theme-btn{
+background:#222;
+color:white;
+}
+
+.light .theme-btn{
+background:#ddd;
+color:black;
+}
+
+textarea{
+width:100%;
+height:120px;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:16px;
+margin-top:15px;
+resize:none;
+}
+
+.reply{
+margin-top:20px;
+padding:20px;
+background:#1c1c1c;
+border-radius:15px;
+min-height:120px;
+line-height:1.6;
+}
+
+.light .reply{
+background:white;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+margin-top:30px;
+}
+
+.card{
+background:#1d1d1d;
+padding:20px;
+border-radius:15px;
+text-align:center;
+}
+
+.light .card{
+background:white;
+}
+
+.voice-status{
+margin-top:10px;
+font-size:14px;
+opacity:0.7;
+}
+
+.history{
+margin-top:30px;
+}
+
+.history-item{
+background:#1d1d1d;
+padding:15px;
+margin-top:10px;
+border-radius:12px;
+}
+
+.light .history-item{
+background:white;
+}
+
+img{
+max-width:100%;
+border-radius:15px;
+margin-top:20px;
+}
+
+video{
+width:100%;
+margin-top:20px;
+border-radius:15px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topbar">
+
+<h1>AI Creator Studio</h1>
+
+<button class="theme-btn" onclick="toggleTheme()">
+Toggle Theme
+</button>
+
+</div>
+
+<textarea id="prompt" placeholder="Ask anything..."></textarea>
+
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+
+<button class="ai-btn" onclick="askAI()">
+Ask AI
+</button>
+
+<button class="ai-btn" onclick="startVoice()">
+Voice Input
+</button>
+
+<button class="ai-btn" onclick="generateImage()">
+AI Image
+</button>
+
+<button class="ai-btn" onclick="generateVideo()">
+Text To Video
+</button>
+
+</div>
+
+<div class="voice-status" id="voiceStatus">
+Voice inactive
+</div>
+
+<div class="reply" id="reply">
+AI response will appear here...
+</div>
+
+<div id="imageContainer"></div>
+
+<div id="videoContainer"></div>
+
+<div class="cards">
+
+<div class="card">
+<h3>AI Chat</h3>
+<p>Smart chatbot</p>
+</div>
+
+<div class="card">
+<h3>AI Voice</h3>
+<p>Voice assistant</p>
+</div>
+
+<div class="card">
+<h3>AI Images</h3>
+<p>Prompt to image</p>
+</div>
+
+<div class="card">
+<h3>AI Video</h3>
+<p>Prompt to video</p>
+</div>
+
+</div>
+
+<div class="history">
+
+<h2>Chat History</h2>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const API_KEY = "YOUR_GEMINI_API_KEY";
+
+function toggleTheme(){
+
+document.body.classList.toggle("light");
+
+}
+
+function saveHistory(question,answer){
+
+let history =
+JSON.parse(localStorage.getItem("aiHistory")) || [];
+
+history.unshift({
+question,
+answer
+});
+
+localStorage.setItem(
+"aiHistory",
+JSON.stringify(history)
 );
 
-====================================
-4. package.json (Frontend)
-====================================
+loadHistory();
 
-{
-  "name": "ai-client",
-  "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite"
-  },
-  "dependencies": {
-    "axios": "^1.7.2",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0"
-  },
-  "devDependencies": {
-    "vite": "^5.0.0"
-  }
 }
 
-====================================
-5. package.json (Backend)
-====================================
+function loadHistory(){
 
-{
-  "name": "ai-server",
-  "version": "1.0.0",
-  "main": "index.js",
-  "type": "module",
-  "scripts": {
-    "start": "node index.js"
-  },
-  "dependencies": {
-    "@google/generative-ai": "^0.15.0",
-    "cors": "^2.8.5",
-    "dotenv": "^16.4.5",
-    "express": "^4.19.2"
-  }
+const history =
+JSON.parse(localStorage.getItem("aiHistory")) || [];
+
+const historyDiv =
+document.getElementById("history");
+
+historyDiv.innerHTML = "";
+
+history.forEach(item=>{
+
+historyDiv.innerHTML += `
+<div class="history-item">
+<b>Q:</b> ${item.question}<br><br>
+<b>A:</b> ${item.answer}
+</div>
+`;
+
+});
+
 }
 
-====================================
-6. .env
-====================================
+loadHistory();
 
-GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+async function askAI(){
 
-Get API Key:
-https://aistudio.google.com/app/apikey
+const prompt =
+document.getElementById("prompt").value;
 
-====================================
-7. INSTALL COMMANDS
-====================================
+if(!prompt){
+alert("Type something");
+return;
+}
 
-Frontend:
+document.getElementById("reply").innerHTML =
+"Thinking...";
 
-npm install
+try{
 
-Backend:
+const response = await fetch(
 
-npm install
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + API_KEY,
 
-====================================
-8. RUN COMMANDS
-====================================
+{
+method:"POST",
 
-Backend:
+headers:{
+"Content-Type":"application/json"
+},
 
-node index.js
+body:JSON.stringify({
 
-Frontend:
+contents:[
+{
+parts:[
+{
+text:
+"You are a smart AI assistant. If user is wrong say wrong. If correct say correct. Reply in Hindi-English. User: "
++ prompt
+}
+]
+}
+]
 
-npm run dev
+})
 
-====================================
-9. GITHUB COMMANDS
-====================================
+}
 
-git init
-git add .
-git commit -m "first ai app"
-git branch -M main
-git remote add origin YOUR_GITHUB_LINK
-git push -u origin main
+);
 
-====================================
-10. FUTURE FEATURES
-====================================
+const data = await response.json();
 
-- Text to Video
-- AI Voice
-- AI Thumbnail
-- AI Songs
-- Hindi AI
-- YouTube SEO
-- Login System
-- Mobile App
+const text =
+data.candidates[0].content.parts[0].text;
+
+document.getElementById("reply").innerHTML =
+text;
+
+saveHistory(prompt,text);
+
+}
+catch(error){
+
+document.getElementById("reply").innerHTML =
+"AI Error";
+
+}
+
+}
+
+function startVoice(){
+
+const recognition =
+new webkitSpeechRecognition();
+
+recognition.lang = "en-IN";
+
+recognition.start();
+
+document.getElementById("voiceStatus")
+.innerHTML = "Listening...";
+
+recognition.onresult = function(event){
+
+const transcript =
+event.results[0][0].transcript;
+
+document.getElementById("prompt").value =
+transcript;
+
+document.getElementById("voiceStatus")
+.innerHTML = "Voice captured";
+
+};
+
+}
+
+async function generateImage(){
+
+const prompt =
+document.getElementById("prompt").value;
+
+document.getElementById("imageContainer")
+.innerHTML =
+"<p>Generating image...</p>";
+
+try{
+
+const imageUrl =
+"https://image.pollinations.ai/prompt/"
++ encodeURIComponent(prompt);
+
+document.getElementById("imageContainer")
+.innerHTML =
+`<img src="${imageUrl}">`;
+
+}
+catch(error){
+
+document.getElementById("imageContainer")
+.innerHTML =
+"Image error";
+
+}
+
+}
+
+function generateVideo(){
+
+const prompt =
+document.getElementById("prompt").value;
+
+document.getElementById("videoContainer")
+.innerHTML =
+`
+<div class="reply">
+Text-to-video API connect karo.<br><br>
+
+Recommended APIs:<br>
+- Runway ML<br>
+- Pika Labs<br>
+- Luma AI
+</div>
+`;
+
+}
+
+</script>
+
+</body>
+</html>
