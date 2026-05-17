@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -19,6 +21,7 @@ body{
 background:#0f0f0f;
 color:white;
 transition:0.3s;
+display:flex;
 }
 
 .light{
@@ -26,9 +29,55 @@ background:#f2f2f2;
 color:black;
 }
 
+.sidebar{
+width:260px;
+height:100vh;
+background:#000;
+padding:20px;
+overflow:auto;
+position:fixed;
+left:0;
+top:0;
+}
+
+.logo{
+font-size:40px;
+margin-bottom:30px;
+}
+
+.menu-item{
+padding:15px;
+border-radius:12px;
+margin-top:10px;
+background:#111;
+cursor:pointer;
+font-size:18px;
+}
+
+.menu-item:hover{
+background:#1f1f1f;
+}
+
+.recent-title{
+margin-top:40px;
+margin-bottom:20px;
+}
+
+.recent-chat{
+padding:15px;
+border-radius:12px;
+margin-top:10px;
+background:#111;
+cursor:pointer;
+}
+
+.recent-chat:hover{
+background:#1f1f1f;
+}
+
 .container{
-max-width:900px;
-margin:auto;
+margin-left:280px;
+width:100%;
 padding:20px;
 }
 
@@ -131,16 +180,61 @@ border-radius:15px;
 margin-top:20px;
 }
 
-video{
+@media(max-width:768px){
+
+.sidebar{
 width:100%;
-margin-top:20px;
-border-radius:15px;
+height:auto;
+position:relative;
+}
+
+.container{
+margin-left:0;
+}
+
+body{
+display:block;
+}
+
 }
 
 </style>
+
 </head>
 
 <body>
+
+<div class="sidebar">
+
+<h1 class="logo">AI GPT</h1>
+
+<div class="menu-item">
+🗂 Projects
+</div>
+
+<div class="menu-item">
+🖼 Images
+</div>
+
+<div class="menu-item" onclick="openSettings()">
+⚙ Settings
+</div>
+
+<h3 class="recent-title">Recents</h3>
+
+<div class="recent-chat">
+AI Development Roadmap
+</div>
+
+<div class="recent-chat">
+Personal AI Video Creation
+</div>
+
+<div class="recent-chat">
+Viral YouTube Title Ideas
+</div>
+
+</div>
 
 <div class="container">
 
@@ -229,6 +323,14 @@ const API_KEY = "YOUR_GEMINI_API_KEY";
 function toggleTheme(){
 
 document.body.classList.toggle("light");
+
+}
+
+function openSettings(){
+
+alert(
+"Future Settings:\\n\\n- Dark Mode\\n- Voice\\n- API Key\\n- Theme\\n- AI Model"
+);
 
 }
 
@@ -401,14 +503,11 @@ document.getElementById("imageContainer")
 
 function generateVideo(){
 
-const prompt =
-document.getElementById("prompt").value;
-
 document.getElementById("videoContainer")
 .innerHTML =
 `
 <div class="reply">
-Text-to-video API connect karo.<br><br>
+Text-to-video API future integration ready.<br><br>
 
 Recommended APIs:<br>
 - Runway ML<br>
